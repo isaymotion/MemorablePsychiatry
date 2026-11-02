@@ -20,6 +20,7 @@ A mobile-first, offline-first psychiatry mnemonic study app built around a **241
 - Light/dark mode
 - Responsive iPhone/iPad/desktop layout
 - PWA/service-worker offline support
+- Text size adjuster (Aa in the top bar), saved on this device
 
 ## Source policy
 
@@ -174,3 +175,8 @@ The remaining deployment-specific check is to open the GitHub Pages site over HT
 - Replaced popup-based `Print / Save as PDF` with same-document printing for Safari/iOS reliability.
 - Added print-only stylesheet that hides app chrome and prints the rendered two-column study sheet.
 - Service-worker cache bumped to `pmr-pass18-v1`.
+
+### Pass 19 — Text size adjuster (v1.18.0)
+- Text size: tap Aa in the top bar to make text smaller or larger. Your choice is saved on this device (`pmr-textSize`).
+- Converted px font sizes in `style.css` to rem so text scales; top bar uses min-height.
+- Service-worker cache bumped to `pmr-pass19-v1`.

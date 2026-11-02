@@ -10,6 +10,9 @@
   <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
   <link rel="stylesheet" href="style.css">
   <title>Psychiatry Mnemonic Reviewer</title>
+  <script>
+    try { var z = localStorage.getItem('pmr-textSize'); if (z === '90' || z === '112.5' || z === '125') document.documentElement.style.fontSize = z + '%'; } catch (e) {}
+  </script>
 </head>
 <body>
   <div class="app-shell">
@@ -40,9 +43,10 @@
           <span>⌕</span><input id="globalSearch" type="search" placeholder="Search anything in the app…" autocomplete="off">
           <kbd>⌘ K</kbd>
         </div>
+        <button type="button" class="text-size-btn" id="textSizeBtn" aria-label="Text size" aria-expanded="false" aria-controls="textSizePanel" title="Text size"><span aria-hidden="true">A<small>A</small></span></button>
         <button class="theme-toggle" id="themeToggle" aria-label="Toggle light/dark mode"><span>☀</span><i></i><span>☾</span></button>
         <button class="icon-button" data-action="about" aria-label="About">⚙</button>
-        <span class="version">v1.17.0 • Pass 17</span>
+        <span class="version">v1.18.0 • Pass 19</span>
       </header>
       <div id="app" tabindex="-1"></div>
     </main>

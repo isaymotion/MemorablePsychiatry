@@ -167,6 +167,25 @@ document.addEventListener('click',e=>{const sb=document.getElementById('sidebar'
 document.addEventListener('touchstart',e=>{if(e.touches.length===1)window.__pmrTouchX=e.touches[0].clientX;},{passive:true});
 document.addEventListener('touchend',e=>{if(window.innerWidth<=760&&state.view==='flashcards'&&e.changedTouches.length===1){const dx=e.changedTouches[0].clientX-window.__pmrTouchX;if(Math.abs(dx)>70){if(dx<0&&state.deckIndex<state.deck.length-1){state.deckIndex++;state.showAnswer=false;renderFlash();}else if(dx>0&&state.deckIndex>0){state.deckIndex--;state.showAnswer=false;renderFlash();}}}},{passive:true});
   function showToast(t){const el=document.getElementById('toast');el.textContent=t;el.classList.add('show');setTimeout(()=>el.classList.remove('show'),2200)}
+  /* Text size adjuster */
+  (function(){
+    const SIZES=[['90','Smaller'],['100','Default'],['112.5','Larger'],['125','Largest']];
+    const btn=document.getElementById('textSizeBtn');if(!btn)return;
+    const panel=document.createElement('div');panel.className='text-size-panel';panel.id='textSizePanel';panel.hidden=true;panel.setAttribute('role','dialog');panel.setAttribute('aria-label','Text size');document.body.appendChild(panel);
+    const get=()=>{try{const v=localStorage.getItem('pmr-textSize');return SIZES.some(s=>s[0]===v)?v:'100'}catch{return '100'}};
+    const apply=v=>{document.documentElement.style.fontSize=v!=='100'?v+'%':'';setTop()};
+    const setTop=()=>{const t=document.querySelector('.topbar');if(t)document.documentElement.style.setProperty('--top',Math.ceil(t.getBoundingClientRect().height)+'px')};
+    const build=()=>{const cur=get();panel.innerHTML='<p class="text-size-title">Text size</p><div class="text-size-seg">'+SIZES.map((s,i)=>`<label><input type="radio" name="textsize" value="${s[0]}"${cur===s[0]?' checked':''}><span style="font-size:${(0.82+i*0.1).toFixed(2)}rem">${s[1]}</span></label>`).join('')+'</div>'};
+    const open=()=>{build();setTop();panel.hidden=false;btn.setAttribute('aria-expanded','true');const f=panel.querySelector('input:checked');if(f)f.focus()};
+    const close=()=>{if(panel.hidden)return;panel.hidden=true;btn.setAttribute('aria-expanded','false')};
+    btn.addEventListener('click',e=>{e.stopPropagation();panel.hidden?open():close()});
+    panel.addEventListener('change',e=>{if(e.target.name==='textsize'){try{localStorage.setItem('pmr-textSize',e.target.value)}catch{}apply(e.target.value)}});
+    document.addEventListener('click',e=>{if(!panel.hidden&&!panel.contains(e.target)&&e.target!==btn&&!btn.contains(e.target))close()});
+    document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!panel.hidden){close();btn.focus()}});
+    window.addEventListener('hashchange',close);
+    window.addEventListener('resize',setTop);
+    apply(get());
+  })();
   const saved=localStorage.getItem('pmr-theme')||'light';document.documentElement.dataset.theme=saved;renderNav();home();
 })();
 
