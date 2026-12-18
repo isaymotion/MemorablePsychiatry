@@ -1,31 +1,33 @@
-const PREFIX = 'pmr-';   // only this app's own caches: other isaymotion apps share this origin's cache storage
-const CACHE = PREFIX + 'pass20-v1';
-const CORE = ['./js/offline.js','./offline-files.json','./','./index.html','./style.css','./app.js','./data.js','./data.json','./manifest.json','./assets/icon.svg','./assets/icon-192.png','./assets/icon-512.png','./assets/icon-192-maskable.png','./assets/icon-512-maskable.png','./assets/apple-touch-icon.png'];
-
-self.addEventListener('install', event => {
-  event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(CORE)).then(() => self.skipWaiting()));
+/* Offline support: network first, cached copy when offline. Bump VERSION on every publish.
+   Cache names MUST start with this app's PREFIX: all isaymotion apps share one origin and one cache storage. */
+const PREFIX = 'memorablepsychiatry-';
+const VERSION = PREFIX + '2.0.0';
+const LEGACY = 'pmr-';   // this app's caches before 2.0.0 (also only ever this app's own)
+const CORE = ['./', './index.html', './js/offline.js', './offline-files.json', './css/app.css', './js/app.js', './data/app-meta.js', './data/changelog.js', './data/hospital.js', './data/strings.js', './data/mnemonics.js', './js/skins.js', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './icons/icon-maskable-512.png'];
+self.addEventListener('install', (event) => {
+  // add() one by one so a not-yet-uploaded icon cannot make the whole install fail
+  event.waitUntil(caches.open(VERSION).then((c) => Promise.all(CORE.map((u) => c.add(u).catch(() => {})))).then(() => self.skipWaiting()));
 });
-
-self.addEventListener('activate', event => {
-  event.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(k => k.startsWith(PREFIX) && k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim()));
-});
-
-self.addEventListener('fetch', event => {
-  if (event.request.method !== 'GET') return;
-  event.respondWith(
-    caches.match(event.request).then(cached => {
-      if (cached) return cached;
-      return fetch(event.request).then(response => {
-        if (response.ok && new URL(event.request.url).origin === location.origin) {
-          const copy = response.clone();
-          caches.open(CACHE).then(cache => cache.put(event.request, copy));
-        }
-        return response;
-      }).catch(() => caches.match('./index.html'));
-    })
+self.addEventListener('activate', (event) => {
+  event.waitUntil(
+    caches.keys()
+      // Only delete this app's own old caches: other study apps on isaymotion.github.io share this cache storage.
+      .then((keys) => Promise.all(keys.filter((k) => (k.indexOf(PREFIX) === 0 && k !== VERSION) || k.indexOf(LEGACY) === 0).map((k) => caches.delete(k))))
+      .then(() => self.clients.claim())
   );
 });
-
-self.addEventListener('message', event => {
-  if (event.data?.type === 'SKIP_WAITING') self.skipWaiting();
+self.addEventListener('fetch', (event) => {
+  const req = event.request;
+  if (req.method !== 'GET') return;
+  event.respondWith(
+    fetch(req)
+      .then((res) => {
+        if (res && (res.ok || res.type === 'opaque')) {
+          const copy = res.clone();
+          caches.open(VERSION).then((c) => c.put(req, copy));
+        }
+        return res;
+      })
+      .catch(() => caches.match(req).then((hit) => hit || caches.match('./index.html')))
+  );
 });
