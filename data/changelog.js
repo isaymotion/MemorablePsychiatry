@@ -4,6 +4,16 @@
    then bump APP_META.version, VERSION in sw.js, and "Latest version" in the footer / README. */
 window.APP_CHANGELOG = [
   {
+    version: '2.1.0',
+    date: '2026-12-18',
+    title: 'DSM-5-TR criteria mnemonics',
+    items: [
+      { type: 'content', text: '298 mnemonics from the DSM-5-TR Study app, grouped by chapter (Neurodevelopmental to the Alternative PD model). Each shows the letters with what they stand for, the counting rule (e.g. “4 of 7”), the DSM check where the mnemonic and the manual differ, and its source.', href: '#/browse/7' },
+      { type: 'feature', text: 'The DSM-5-TR set works in flashcards, quizzes, Browse (filter by chapter), Progress and Study sheets, and has its own home tile.' },
+      { type: 'update', text: 'Some mnemonics are now in two sets (for example SIGECAPS and SUSPECT): the original sheet version and the DSM-checked version. Use the set filter on Flashcards and Quiz to choose.' }
+    ]
+  },
+  {
     version: '2.0.0',
     date: '2026-12-18',
     title: 'New look, fixed flashcards, personality disorder mnemonics',

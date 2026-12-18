@@ -3,7 +3,7 @@ window.APP_META = {
   name: 'Psychiatry Mnemonic Reviewer',
   short: 'Mnemonics',
   tagline: 'Psychiatry mnemonics for residents',
-  version: '2.0.0',
+  version: '2.1.0',
   repo: 'memorablepsychiatry',
   attribution: 'App created by Isabella Navarro, MD. Latest version December 2026. isaymotion@gmail.com'
 };
