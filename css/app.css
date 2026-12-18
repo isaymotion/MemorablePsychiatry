@@ -526,3 +526,13 @@ button.nav-item{width:100%;border:0;background:none;font:inherit;color:inherit;t
   html.printing .sheet__cols{column-count:2}
   .heart,.play__nav{display:none}
 }
+
+/* DSM-5-TR set: letter + word + detail, rule line, DSM check, source */
+.pts--rich .pt{font-size:1rem}
+.pts--rich .pt b{font-family:var(--sans);font-weight:700}
+.pt__d{display:block;font-size:.9rem;color:var(--ink-2);line-height:1.4}
+.mn-rule{margin:0 0 10px;display:inline-block;padding:4px 10px;border-radius:8px;background:var(--tint);font:700 .85rem/1.3 var(--sans);color:var(--ink-2)}
+.mn-note--dsm strong{color:var(--ink)}
+.mn-src{margin:10px 0 0;font-size:.8rem;color:var(--ink-3)}
+.sheet .pt__d{font-size:.78rem}
+.sheet .mn-rule{font-size:.72rem;padding:2px 6px;margin-bottom:4px}

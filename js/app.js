@@ -595,7 +595,7 @@
   var BY_ID = {};
   MN.forEach(function (m) { BY_ID[m.id] = m; });
   var DECK = MN.filter(function (m) { return !(m.card && m.card.skip); });
-  var PD_SET = 6;
+  var PD_SET = 6, DSM_SET = 7;
 
   var reviews = store.get('reviews', {}) || {};
   var hearts = store.get('hearts', []) || [];
@@ -662,6 +662,7 @@
   function mnemOf(m) { var c = m.card; return c.mode === 'expand' ? c.front : (c.back || (c.points[0] || '')); }
   function summaryOf(m) {   // one line for lists
     var c = m.card;
+    if (c.letters) return (c.mode === 'recall' ? c.back + ' · ' : '') + c.letters.map(function (l) { return l[1]; }).join(' · ');
     if (c.mode === 'expand') return c.points.map(function (p) { return p.replace(/^\S{1,4} — /, ''); }).join(' · ');
     return [c.back].concat(c.points).filter(Boolean).join(' · ');
   }
@@ -672,8 +673,18 @@
     if (nn) return '<li class="pt"><span class="pt__k pt__k--w">' + esc(nn[1]) + '</span><span>' + esc(nn[2]) + '</span></li>';
     return '<li class="pt pt--plain"><span>' + esc(p) + '</span></li>';
   }
-  function answerHTML(m) {
+  function md(s) { return esc(s).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>'); }
+  function lettersHTML(c, compact) {
+    return '<ul class="pts pts--rich' + (!compact && c.letters.length > 6 ? ' pts--cols' : '') + '">' + c.letters.map(function (l) {
+      return '<li class="pt"><span class="pt__k' + (l[0].length > 2 ? ' pt__k--w' : '') + '">' + esc(l[0]) + '</span><span><b>' + esc(l[1]) + '</b>' + (l[2] ? '<span class="pt__d">' + esc(l[2]) + '</span>' : '') + '</span></li>';
+    }).join('') + '</ul>';
+  }
+  function answerHTML(m, compact) {
     var c = m.card;
+    if (c.letters) return (c.back ? '<p class="mn-a">' + esc(c.back) + '</p>' : '') +
+      (c.rule ? '<p class="mn-rule">' + esc(c.rule) + '</p>' : '') + lettersHTML(c, compact) +
+      (c.caveat ? '<p class="mn-note mn-note--dsm">' + md(c.caveat) + '</p>' : '') +
+      (!compact ? '<p class="mn-src">' + (c.src ? 'Source: ' + esc(c.src) : 'Written for the DSM-5-TR Study app') + '</p>' : '');
     return (c.back ? '<p class="mn-a">' + esc(c.back) + '</p>' : '') +
       (c.points.length ? '<ul class="pts' + (c.points.length > 6 ? ' pts--cols' : '') + '">' + c.points.map(pointHTML).join('') + '</ul>' : '') +
       (c.note ? '<p class="mn-note">' + esc(c.note) + '</p>' : '');
@@ -701,12 +712,14 @@
   ICONS.chart = '<path d="M4 20V10M10 20V4M16 20v-7M21 20H3"/>';
   ICONS.print = '<path d="M7 9V3h10v6M7 17H4v-7a1 1 0 0 1 1-1h14a1 1 0 0 1 1 1v7h-3M7 14h10v7H7z"/>';
   ICONS.heart = '<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/>';
+  ICONS.dsm = '<path d="M5 4h11l3 3v13H5z"/><path d="M8 10h8M8 14h8M8 18h5"/>';
   ICONS.mask = '<path d="M4 5c3 1.5 13 1.5 16 0v6a8 8 0 0 1-16 0z"/><path d="M8.5 10.5h2M13.5 10.5h2M9 15c1.8 1.2 4.2 1.2 6 0"/>';
   NAV.splice(1, 0,
     { label: 'Flashcards', href: '#/cards', icon: 'cards', group: 'Study', meta: function () { var c = counts(); return c.due + ' due · ' + c.fresh + ' new'; } },
     { label: 'Quiz', href: '#/quiz', icon: 'quiz', group: 'Study', meta: function () { return quizStats.attempts ? 'Best ' + (quizStats.best || 0) + '% · ' + (quizStats.missed || []).length + ' to retry' : '10 quick questions'; } },
     { label: 'Browse', href: '#/browse', icon: 'browse', group: 'Study', meta: function () { return MN.length + ' entries · ' + SRC_KEYS.length + ' sets'; } },
     { label: 'Personality disorders', href: '#/browse/' + PD_SET, icon: 'mask', group: 'Study', meta: function () { var n = MN.filter(function (m) { return m.sourcePage === PD_SET; }).length; return n + ' DSM criteria mnemonics'; } },
+    { label: 'DSM-5-TR criteria', href: '#/browse/' + DSM_SET, icon: 'dsm', group: 'Study', meta: function () { var n = MN.filter(function (m) { return m.sourcePage === DSM_SET; }).length; return n + ' mnemonics from the DSM-5-TR app'; } },
     { label: 'Progress', href: '#/progress', icon: 'chart', group: 'Study', meta: function () { var c = counts(); return Math.round(c.reviewed / Math.max(1, c.total) * 100) + '% reviewed · ' + c.hearted + ' hearted'; } },
     { label: 'Study sheets', href: '#/sheets', icon: 'print', group: 'Educator', meta: 'Print two-column sheets' }
   );
@@ -797,7 +810,7 @@
       }).join('') + '</div>' +
       '<h2 class="sec-h">Study one set in order</h2><div class="rows">' + SRC_KEYS.map(function (k) {
         var cnt = DECK.filter(function (m) { return m.sourcePage === k; }).length;
-        return '<a class="row" href="#/cards/start/set/' + k + '"><span class="row__num">' + (k === PD_SET ? 'PD' : k) + '</span><span><h3>' + esc(srcTitle(k)) + '</h3><p>' + cnt + ' cards · ' + esc(srcLabel(k)) + '</p></span>' + icon('chevron', 'row__go') + '</a>';
+        return '<a class="row" href="#/cards/start/set/' + k + '"><span class="row__num">' + (k === PD_SET ? 'PD' : k === DSM_SET ? 'DSM' : k) + '</span><span><h3>' + esc(srcTitle(k)) + '</h3><p>' + cnt + ' cards · ' + esc(srcLabel(k)) + '</p></span>' + icon('chevron', 'row__go') + '</a>';
       }).join('') + '</div>' +
       '<p class="kbd-help">Keyboard: <kbd>Space</kbd> flip · <kbd>1</kbd> Hard · <kbd>2</kbd> Medium · <kbd>3</kbd> Easy · <kbd>H</kbd> heart · <kbd>←</kbd> <kbd>→</kbd> previous / next</p>' +
     '</div>';
@@ -807,7 +820,7 @@
       '<button type="button" class="filter" data-' + name + '="all" aria-pressed="' + (!sel) + '">All sets</button>' +
       SRC_KEYS.map(function (k) {
         var on = !sel || sel.indexOf(k) >= 0;
-        return '<button type="button" class="filter" data-' + name + '="' + k + '" aria-pressed="' + (!!sel && on) + '" title="' + esc(srcTitle(k)) + '">' + esc(k === PD_SET ? 'Personality disorders' : srcLabel(k) + ' · ' + SOURCES[k].short) + '</button>';
+        return '<button type="button" class="filter" data-' + name + '="' + k + '" aria-pressed="' + (!!sel && on) + '" title="' + esc(srcTitle(k)) + '">' + esc(k === PD_SET ? 'Personality disorders' : srcLabel(k) === SOURCES[k].short ? srcLabel(k) : srcLabel(k) + ' · ' + SOURCES[k].short) + '</button>';
       }).join('') + '</div>';
   }
   function toggleSet(sel, v) {
@@ -977,7 +990,7 @@
       '<header class="page__head"><h1>' + esc(n ? src.title : 'Browse') + '</h1><p>' + (n ? (src.cite ? esc(src.cite) : esc(src.label) + ' of the consolidated mnemonic sheets') : 'Every mnemonic, by set and topic. Tap one to see it in full and as printed in the source.') + '</p></header>' +
       (n ? '' : '<div class="setgrid">' + SRC_KEYS.map(function (k) {
         var cnt = MN.filter(function (m) { return m.sourcePage === k; }).length;
-        return '<a class="hub" href="#/browse/' + k + '">' + icon(k === PD_SET ? 'mask' : 'book', 'hub__ico') + '<span class="hub__t">' + esc(srcTitle(k)) + '</span><span class="hub__m">' + esc(srcLabel(k)) + ' · ' + cnt + ' entries</span></a>';
+        return '<a class="hub" href="#/browse/' + k + '">' + icon(k === PD_SET ? 'mask' : k === DSM_SET ? 'dsm' : 'book', 'hub__ico') + '<span class="hub__t">' + esc(srcTitle(k)) + '</span><span class="hub__m">' + esc(srcLabel(k)) + ' · ' + cnt + ' entries</span></a>';
       }).join('') + '</div>') +
       (n ? '<p class="set-act"><a class="btn btn--solid" href="#/cards/start/set/' + n + '">' + icon('cards', 'btn__ico') + '<span>Study this set as flashcards</span></a></p>' : '') +
       '<div class="toolbar2"><label class="sr-only" for="bq">Filter these mnemonics</label><input id="bq" class="field" type="search" placeholder="Filter these mnemonics" value="' + esc(browseQ) + '" autocomplete="off">' +
@@ -1060,8 +1073,8 @@
       '<div class="sheet" id="printSheet"><header class="sheet__head"><div><h2>Psychiatry Mnemonic Reviewer</h2><p>' + base.length + ' mnemonics · ' + sel.map(function (k) { return esc(srcLabel(k)); }).join(' · ') + (sheet.cat ? ' · ' + esc(sheet.cat) : '') + '</p></div></header>' +
         '<div class="sheet__cols">' + base.map(function (m) {
           var c = m.card;
-          return '<section class="sheet__item"><h3>' + esc(c.front) + (c.clue ? ' <small>' + esc(c.clue) + '</small>' : '') + '</h3>' + answerHTML({ card: { back: c.back, points: c.points, note: sheet.notes ? c.note : '' } }) + '</section>';
-        }).join('') + '</div><footer class="sheet__foot">' + esc(ATTRIBUTION) + (sel.indexOf(PD_SET) >= 0 && SOURCES[PD_SET] ? ' Personality disorder mnemonics: ' + esc(SOURCES[PD_SET].cite) : '') + '</footer></div></div>';
+          return '<section class="sheet__item"><h3>' + esc(c.front) + (c.clue ? ' <small>' + esc(c.clue) + '</small>' : '') + '</h3>' + answerHTML({ card: { back: c.back, points: c.points, note: sheet.notes ? c.note : '', letters: c.letters, rule: c.rule, caveat: sheet.notes ? c.caveat : '' } }, true) + '</section>';
+        }).join('') + '</div><footer class="sheet__foot">' + esc(ATTRIBUTION) + (sel.indexOf(PD_SET) >= 0 && SOURCES[PD_SET] ? ' Personality disorder mnemonics: ' + esc(SOURCES[PD_SET].cite) : '') + (sel.indexOf(DSM_SET) >= 0 && SOURCES[DSM_SET] ? ' DSM-5-TR set: ' + esc(SOURCES[DSM_SET].cite) : '') + '</footer></div></div>';
   };
   AFTER.sheets = function () {
     var sc = document.getElementById('scat'), sn = document.getElementById('snotes');
@@ -1074,6 +1087,7 @@
   VIEWS.about = function () {
     var h = shellAbout();
     var mine = '<h2>Sources</h2><div class="prose"><p>Pages 1–5 are the consolidated five-page psychiatry mnemonic resource (' + MN.filter(function (m) { return m.sourcePage <= 5; }).length + ' entries). The personality disorder set adds the DSM criteria mnemonics from ' + esc(SOURCES[PD_SET] ? SOURCES[PD_SET].cite : '') + '</p>' +
+      (SOURCES[DSM_SET] ? '<p>The DSM-5-TR set (' + MN.filter(function (m) { return m.sourcePage === DSM_SET; }).length + ' mnemonics, by chapter) comes from the DSM-5-TR Study app. ' + esc(SOURCES[DSM_SET].cite) + '</p>' : '') +
       '<p>The source wording is kept as printed (open any mnemonic and tap “As printed in the source”). Flashcards only decide which part goes on the front and which on the back. The mnemonics are memory aids, not clinical references: check doses, criteria and levels against the DSM-5-TR and current guidelines.</p>' +
       '<p>' + (MN.length - DECK.length) + ' entries stay in Browse but out of the decks: section headings with no mnemonic and duplicates.</p></div>';
     return h.replace('<h2>', mine + '<h2>');
