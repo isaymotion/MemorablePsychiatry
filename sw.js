@@ -1,7 +1,7 @@
 /* Offline support: network first, cached copy when offline. Bump VERSION on every publish.
    Cache names MUST start with this app's PREFIX: all isaymotion apps share one origin and one cache storage. */
 const PREFIX = 'memorablepsychiatry-';
-const VERSION = PREFIX + '2.1.1';
+const VERSION = PREFIX + '2.2.0';
 const LEGACY = 'pmr-';   // this app's caches before 2.0.0 (also only ever this app's own)
 const CORE = ['./', './index.html', './js/offline.js', './offline-files.json', './css/app.css', './js/app.js', './data/app-meta.js', './data/changelog.js', './data/hospital.js', './data/strings.js', './data/mnemonics.js', './data/dsm-mnemonics.js', './js/skins.js', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './icons/icon-maskable-512.png'];
 self.addEventListener('install', (event) => {
