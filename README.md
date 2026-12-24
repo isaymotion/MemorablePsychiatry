@@ -14,6 +14,8 @@ Same shell as the other isaymotion apps (dark top bar, ☰ menu, back/forward, D
 ## Features
 Flashcards with Hard / Medium / Easy spacing (due, new, hard, random, hearted decks; set filter; study one set in order) · Quiz (name the mnemonic / what is it for, missed-question retry) · Browse by set and topic · Progress · Educator two-column study sheets (print or save as PDF) · search · light/dark, text size, colour themes · backup / import · offline copy.
 
+- **How to Use** (menu > How to Use): short guides to each part of the app, with a guided tour on the real screens. The words and steps are in `data/howto.js`; `js/tour.js` is the shared engine and is the same file in every app.
+
 ## Files
 `index.html`, `css/app.css`, `js/app.js`, `js/skins.js`, `js/offline.js`, `data/*.js`, `sw.js`, `offline-files.json`, `manifest.webmanifest`, `icons/`.
 
