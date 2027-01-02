@@ -4,7 +4,8 @@
 - Psychiatry mnemonic flashcards / quiz / study sheets for Dr. Isabella Navarro's psychiatry residents (MMWGH).
 - Repo `isaymotion/MemorablePsychiatry`, branch `main` = GitHub Pages: https://isaymotion.github.io/MemorablePsychiatry/
 - Dev tools + this doc: branch `dev-tools` (orphan; never merge into main).
-- Live version: **2.1.0** (2026-12-18). 551 entries in 7 sets.
+- Live version: **2.4.0** (2027-01-02). 592 entries in 8 sets. The full, current handoff is `claude/handoff.md` in the claude.ai project; where this copy differs, that one is right.
+- Set 8 = `data/kadiyala-mnemonics.js` on main (Kadiyala 2020; cards 4001–4007, name-only lists 4101–4134), edited by hand.
 
 ## 2. Fixed rules
 - Shell follows the `isaymotion-app-design` skill (load it, plus `isaymotion-study-app`, before UI work). Hue teal 185, storage prefix `mp:v1:`, cache prefix `memorablepsychiatry-`.
