@@ -4,7 +4,7 @@ Offline-first psychiatry mnemonic flashcards, quiz and study sheets for resident
 Same shell as the other isaymotion apps (dark top bar, ☰ menu, back/forward, Display sheet, bottom tabs on phones, backup, What's new).
 
 ## Content
-- **253 entries** in 6 sets: Pages 1–5 of the consolidated psychiatry mnemonic resource (241 entries) and the **personality disorder set** (12 DSM criteria mnemonics) from Baskaran M., “Mnemonics for personality disorders,” *TNNMC Journal of Mental Health Nursing* 5(1):43–44, 2017.
+- **592 entries** in 8 sets: Pages 1–5 of the consolidated psychiatry mnemonic resource (241 entries) and the **personality disorder set** (12 DSM criteria mnemonics) from Baskaran M., “Mnemonics for personality disorders,” *TNNMC Journal of Mental Health Nursing* 5(1):43–44, 2017. The **DSM-5-TR set** (298, `data/dsm-mnemonics.js`) is synced from the DSM-5-TR Study app. **More from the Kadiyala Review** (41, `data/kadiyala-mnemonics.js`) adds 7 mnemonics and 34 name-only lists by disorder from Kadiyala PK, *General Psychiatry* 2020;33:e100109 (CC BY-NC 4.0, adapted).
 - `data/mnemonics.js` keeps every source field as printed (`entry`, `heading`, `expansion`, `category`, `sourcePage`, `auditStatus`). Each entry also has a `card` that decides what shows on the flashcard:
   - `mode: "recall"` — front is the topic (drug, receptor, disorder), back is the mnemonic;
   - `mode: "expand"` — front is the mnemonic, back lists what each letter stands for;
@@ -23,4 +23,4 @@ Flashcards with Hard / Medium / Easy spacing (due, new, hard, random, hearted de
 Version lives in three places that must agree: `data/app-meta.js`, `data/changelog.js` (new entry first) and `VERSION` in `sw.js`. Then run `make_offline_list.py` so the Offline copy panel matches.
 
 ## Attribution
-App created by Isabella Navarro, MD. Latest version December 2026. isaymotion@gmail.com
+App created by Isabella Navarro, MD. Latest version January 2027. isaymotion@gmail.com

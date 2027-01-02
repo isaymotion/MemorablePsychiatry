@@ -3,9 +3,9 @@ window.APP_META = {
   name: 'Psychiatry Mnemonic Reviewer',
   short: 'Mnemonics',
   tagline: 'Psychiatry mnemonics for residents',
-  version: '2.3.0',
+  version: '2.4.0',
   repo: 'memorablepsychiatry',
-  attribution: 'App created by Isabella Navarro, MD. Latest version December 2026. isaymotion@gmail.com'
+  attribution: 'App created by Isabella Navarro, MD. Latest version January 2027. isaymotion@gmail.com'
 };
 
 /* Other isaymotion apps, listed as the last group ("Other apps") in the menu. External links only:

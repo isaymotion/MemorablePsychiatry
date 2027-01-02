@@ -697,7 +697,7 @@
   var BY_ID = {};
   MN.forEach(function (m) { BY_ID[m.id] = m; });
   var DECK = MN.filter(function (m) { return !(m.card && m.card.skip); });
-  var PD_SET = 6, DSM_SET = 7;
+  var PD_SET = 6, DSM_SET = 7, KAD_SET = 8;
 
   var reviews = store.get('reviews', {}) || {};
   var hearts = store.get('hearts', []) || [];
@@ -789,7 +789,9 @@
       (!compact ? '<p class="mn-src">' + (c.src ? 'Source: ' + esc(c.src) : 'Written for the DSM-5-TR Study app') + '</p>' : '');
     return (c.back ? '<p class="mn-a">' + esc(c.back) + '</p>' : '') +
       (c.points.length ? '<ul class="pts' + (c.points.length > 6 ? ' pts--cols' : '') + '">' + c.points.map(pointHTML).join('') + '</ul>' : '') +
-      (c.note ? '<p class="mn-note">' + esc(c.note) + '</p>' : '');
+      (c.note ? '<p class="mn-note">' + esc(c.note) + '</p>' : '') +
+      (c.here && !compact ? '<p class="mn-here__h">Spelled out in this app</p><p class="mn-here">' + c.here.map(function (id) { var x = BY_ID[id]; return x ? '<a class="filter" href="#/m/' + id + '">' + esc(mnemOf(x)) + '</a>' : ''; }).join('') + '</p>' : '') +
+      (c.src && !compact ? '<p class="mn-src">Source: ' + esc(c.src) + '</p>' : '');
   }
   function askLine(m) { return m.card.mode === 'expand' ? 'What does it stand for?' : (m.card.back ? 'What is the mnemonic?' : 'What do you remember about it?'); }
   function heartBtn(id) {
@@ -1176,7 +1178,7 @@
         '<div class="sheet__cols">' + base.map(function (m) {
           var c = m.card;
           return '<section class="sheet__item"><h3>' + esc(c.front) + (c.clue ? ' <small>' + esc(c.clue) + '</small>' : '') + '</h3>' + answerHTML({ card: { back: c.back, points: c.points, note: sheet.notes ? c.note : '', letters: c.letters, rule: c.rule, caveat: sheet.notes ? c.caveat : '' } }, true) + '</section>';
-        }).join('') + '</div><footer class="sheet__foot">' + esc(ATTRIBUTION) + (sel.indexOf(PD_SET) >= 0 && SOURCES[PD_SET] ? ' Personality disorder mnemonics: ' + esc(SOURCES[PD_SET].cite) : '') + (sel.indexOf(DSM_SET) >= 0 && SOURCES[DSM_SET] ? ' DSM-5-TR set: ' + esc(SOURCES[DSM_SET].cite) : '') + '</footer></div></div>';
+        }).join('') + '</div><footer class="sheet__foot">' + esc(ATTRIBUTION) + (sel.indexOf(PD_SET) >= 0 && SOURCES[PD_SET] ? ' Personality disorder mnemonics: ' + esc(SOURCES[PD_SET].cite) : '') + (sel.indexOf(DSM_SET) >= 0 && SOURCES[DSM_SET] ? ' DSM-5-TR set: ' + esc(SOURCES[DSM_SET].cite) : '') + (sel.indexOf(KAD_SET) >= 0 && SOURCES[KAD_SET] ? ' Kadiyala set: ' + esc(SOURCES[KAD_SET].cite) : '') + '</footer></div></div>';
   };
   AFTER.sheets = function () {
     var sc = document.getElementById('scat'), sn = document.getElementById('snotes');
@@ -1190,8 +1192,9 @@
     var h = shellAbout();
     var mine = '<h2>Sources</h2><div class="prose"><p>Pages 1–5 are the consolidated five-page psychiatry mnemonic resource (' + MN.filter(function (m) { return m.sourcePage <= 5; }).length + ' entries). The personality disorder set adds the DSM criteria mnemonics from ' + esc(SOURCES[PD_SET] ? SOURCES[PD_SET].cite : '') + '</p>' +
       (SOURCES[DSM_SET] ? '<p>The DSM-5-TR set (' + MN.filter(function (m) { return m.sourcePage === DSM_SET; }).length + ' mnemonics, by chapter) comes from the DSM-5-TR Study app. ' + esc(SOURCES[DSM_SET].cite) + '</p>' : '') +
+      (SOURCES[KAD_SET] ? '<p>' + esc(SOURCES[KAD_SET].title) + ': ' + esc(SOURCES[KAD_SET].cite) + '</p>' : '') +
       '<p>The source wording is kept as printed (open any mnemonic and tap “As printed in the source”). Flashcards only decide which part goes on the front and which on the back. The mnemonics are memory aids, not clinical references: check doses, criteria and levels against the DSM-5-TR and current guidelines.</p>' +
-      '<p>' + (MN.length - DECK.length) + ' entries stay in Browse but out of the decks: section headings with no mnemonic and duplicates.</p></div>';
+      '<p>' + (MN.length - DECK.length) + ' entries stay in Browse but out of the decks: section headings with no mnemonic, duplicates, and mnemonics known by name only.</p></div>';
     return h.replace('<h2>', mine + '<h2>');
   };
 
