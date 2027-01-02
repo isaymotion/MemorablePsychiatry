@@ -33,7 +33,7 @@ window.HOWTO = {
     {
       id: 'browse', title: 'Look up a mnemonic', summary: 'By set, by topic or by word',
       body: [
-        'Tap **Browse** and pick one of the 7 sets, or scroll down and type a word in the box to filter the whole list.',
+        'Tap **Browse** and pick one of the 8 sets, or scroll down and type a word in the box to filter the whole list.',
         'Tap a mnemonic to see what each letter stands for. **As printed in the source** shows the original wording.',
         'The personality disorder and DSM-5-TR criteria sets also have their own links in the menu.'
       ],

@@ -4,6 +4,15 @@
    then bump APP_META.version, VERSION in sw.js, and "Latest version" in the footer / README. */
 window.APP_CHANGELOG = [
   {
+    version: '2.4.0',
+    date: '2027-01-02',
+    title: 'More mnemonics from the Kadiyala review',
+    items: [
+      { type: 'content', text: 'New set with 7 more mnemonics from Kadiyala (General Psychiatry, 2020): IN SAD CAGES (depression), SIGECA (persistent depressive disorder), AND I C REST (generalized anxiety), CHESS (narcolepsy), CHEW THAT COP (substance use), GET FACT (paranoid PD) and UFO AIDER (schizotypal PD). Each has its counting rule, a DSM check and its source.', href: '#/browse/8' },
+      { type: 'content', text: 'The same set lists, disorder by disorder, the mnemonics the review gives by name only, with who wrote them and links to the ones this app already spells out. These stay in Browse and search, not in flashcards or quizzes.' }
+    ]
+  },
+  {
     version: '2.3.0',
     date: '2026-12-24',
     title: 'How to Use, with a guided tour',
